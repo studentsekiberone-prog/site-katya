@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Neon Password Strength | Проверка сложности пароля от кати</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff7300 0%, #fff200 50%, #ffa600a6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные фоновые элементы */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 40%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(234, 179, 8, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(239, 68, 68, 0.05) 0%, transparent 50%);
+            z-index: 0;
+            animation: gradientShift 12s ease-in-out infinite;
+        }
+
+        /* Дополнительный слой с сеткой */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(34, 197, 94, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34, 197, 94, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% {
+                opacity: 0.6;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+        }
+
+        /* Плавающие частицы */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-20vh) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* главная карточка - улучшенный стекломорфизм */
+        .glass-card {
+            max-width: 550px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 2rem 1.8rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(34, 197, 94, 0.15);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            position: relative;
+            z-index: 2;
+            animation: cardAppear 0.5s ease-out;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 1.5rem 1.2rem;
+                border-radius: 1.5rem;
+            }
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #f0f9ff, #86efac, #4ade80);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-bottom: 1.8rem;
+            border-left: 3px solid #22c55e;
+            padding-left: 0.75rem;
+        }
+
+        /* поле ввода + глаз */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .password-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1.2rem;
+            font-size: 1rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1.5px solid #334155;
+            border-radius: 1.2rem;
+            color: #f1f5f9;
+            transition: all 0.25s ease;
+            outline: none;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(4px);
+        }
+
+        .password-input:focus {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+        }
+
+        .toggle-pwd {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: #94a3b8;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.3rem;
+        }
+
+        .toggle-pwd:hover {
+            color: #22c55e;
+        }
+
+        /* индикатор силы */
+        .strength-section {
+            margin-bottom: 1.8rem;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.6rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .strength-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #cbd5e1;
+        }
+
+        .strength-text {
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: color 0.2s ease, text-shadow 0.2s;
+        }
+
+        /* прогресс-бар */
+        .progress-bar-bg {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-radius: 40px;
+            height: 10px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 40px;
+            transition: width 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1), background-color 0.2s;
+            background-color: #ef4444;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* чек-лист критериев */
+        .criteria-list {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            margin: 1.8rem 0 1.8rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+
+        .criteria-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #cbd5e6;
+            margin-bottom: 1rem;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .criteria-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .criterion {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            transition: all 0.2s;
+            padding: 0.2rem 0;
+        }
+
+        .criterion-icon {
+            font-size: 1.2rem;
+            width: 1.6rem;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .criterion-text {
+            flex: 1;
+            transition: color 0.2s, text-decoration 0.2s;
+        }
+
+        /* выполненный критерий */
+        .criterion.valid .criterion-icon {
+            color: #22c55e;
+            filter: drop-shadow(0 0 3px #22c55e);
+            transform: scale(1.05);
+        }
+
+        .criterion.valid .criterion-text {
+            color: #86efac;
+            text-decoration: line-through;
+            text-decoration-thickness: 1.5px;
+            text-decoration-color: #22c55e;
+        }
+
+        /* кнопка генерации */
+        .generate-btn {
+            width: 100%;
+            background: linear-gradient(95deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+            border: 1px solid #334155;
+            padding: 0.9rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            backdrop-filter: blur(4px);
+            margin-top: 0.4rem;
+        }
+
+        .generate-btn:hover {
+            border-color: #22c55e;
+            background: linear-gradient(95deg, #1e293b, #0f172a);
+            color: #facc15;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.25);
+        }
+
+        .generate-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* анимация для плавного обновления */
+        @keyframes subtlePulse {
+            0% { opacity: 0.7; transform: scale(0.98);}
+            100% { opacity: 1; transform: scale(1);}
+        }
+
+        .animate-update {
+            animation: subtlePulse 0.2s ease-out;
+        }
+
+        footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        /* неоновое свечение для активных элементов */
+        @keyframes neonPulse {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(34, 197, 94, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+            }
+        }
+
+        .glass-card:hover {
+            border-color: rgba(34, 197, 94, 0.4);
+            animation: neonPulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<div class="glass-card" id="app">
+    <h1>✦ PASSWORD METER</h1>
+    <div class="sub">надежность шифрования — в реальном времени</div>
+
+    <!-- поле ввода с глазом -->
+    <div class="input-wrapper">
+        <input type="password" id="passwordInput" class="password-input" placeholder="Введите пароль..." autocomplete="off">
+        <button class="toggle-pwd" id="toggleEye" aria-label="Показать/скрыть пароль">
+            👁️
+        </button>
+    </div>
+
+    <!-- индикатор силы -->
+    <div class="strength-section">
+        <div class="strength-header">
+            <span class="strength-label">Сложность пароля</span>
+            <span class="strength-text" id="strengthText">—</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-fill" id="strengthBar"></div>
+        </div>
+    </div>
+
+    <!-- чек-лист критериев -->
+    <div class="criteria-list">
+        <div class="criteria-title">
+            <span>🔒 Критерии безопасности</span>
+        </div>
+        <div class="criteria-grid" id="criteriaList">
+        </div>
+    </div>
+
+    <button class="generate-btn" id="generateBtn">
+        ⚡ Сгенерировать надежный пароль
+    </button>
+    <footer>минимум 8 символов • цифры • спецсимволы</footer>
+</div>
+
+<script>
+    // --- Критерии (ID и описание) ---
+    const CRITERIA = [
+        { id: 'minLen', label: 'Минимум 8 символов', test: (pwd) => pwd.length >= 8 },
+        { id: 'uppercase', label: 'Заглавные буквы (A-Z)', test: (pwd) => /[A-Z]/.test(pwd) },
+        { id: 'lowercase', label: 'Строчные буквы (a-z)', test: (pwd) => /[a-z]/.test(pwd) },
+        { id: 'digits', label: 'Цифры (0-9)', test: (pwd) => /[0-9]/.test(pwd) },
+        { id: 'special', label: 'Специальные символы (!@#$%^&*)', test: (pwd) => /[!@#$%^&*]/.test(pwd) }
+    ];
+
+    // DOM элементы
+    const passwordInput = document.getElementById('passwordInput');
+    const toggleEye = document.getElementById('toggleEye');
+    const strengthTextEl = document.getElementById('strengthText');
+    const strengthBar = document.getElementById('strengthBar');
+    const criteriaContainer = document.getElementById('criteriaList');
+    const generateBtn = document.getElementById('generateBtn');
+
+    // Состояние видимости
+    let isPasswordVisible = false;
+
+    // Функция рендера чек-листа
+    let criteriaElements = [];
+
+    function buildCriteriaList() {
+        criteriaContainer.innerHTML = '';
+        criteriaElements = [];
+        CRITERIA.forEach((criterion) => {
+            const div = document.createElement('div');
+            div.className = 'criterion';
+            
+            const iconSpan = document.createElement('span');
+            iconSpan.className = 'criterion-icon';
+            iconSpan.textContent = '◌';
+            const textSpan = document.createElement('span');
+            textSpan.className = 'criterion-text';
+            textSpan.textContent = criterion.label;
+            
+            div.appendChild(iconSpan);
+            div.appendChild(textSpan);
+            criteriaContainer.appendChild(div);
+            criteriaElements.push({
+                container: div,
+                icon: iconSpan,
+                text: textSpan,
+                testFn: criterion.test
+            });
+        });
+    }
+
+    // Обновление состояния критериев
+    function updateCriteriaStatus(password) {
+        let fulfilledCount = 0;
+        CRITERIA.forEach((criterion, idx) => {
+            const isValid = criterion.test(password);
+            const element = criteriaElements[idx];
+            if (isValid) {
+                element.container.classList.add('valid');
+                element.icon.textContent = '✔️';
+                fulfilledCount++;
+            } else {
+                element.container.classList.remove('valid');
+                element.icon.textContent = '◌';
+            }
+        });
+        return fulfilledCount;
+    }
+
+    // Определение сложности
+    function getStrengthLevel(fulfilledCount) {
+        if (fulfilledCount < 3) return { text: 'СЛАБЫЙ', color: '#ef4444', widthPercent: (fulfilledCount / 5) * 100 };
+        if (fulfilledCount === 3 || fulfilledCount === 4) return { text: 'СРЕДНИЙ', color: '#eab308', widthPercent: (fulfilledCount / 5) * 100 };
+        return { text: 'СИЛЬНЫЙ', color: '#22c55e', widthPercent: 100 };
+    }
+
+    // Основная функция обновления UI
+    function updateStrengthMeter(password) {
+        const fulfilled = updateCriteriaStatus(password);
+        const level = getStrengthLevel(fulfilled);
+        
+        strengthTextEl.textContent = level.text;
+        strengthTextEl.style.color = level.color;
+        strengthTextEl.style.textShadow = `0 0 5px ${level.color}80`;
+        
+        let widthVal = level.widthPercent;
+        if (password.length === 0) widthVal = 0;
+        strengthBar.style.width = `${widthVal}%`;
+        strengthBar.style.backgroundColor = level.color;
+        
+        const barBg = document.querySelector('.progress-bar-bg');
+        if (barBg) {
+            barBg.classList.add('animate-update');
+            setTimeout(() => barBg.classList.remove('animate-update'), 250);
+        }
+        
+        strengthTextEl.classList.add('animate-update');
+        setTimeout(() => strengthTextEl.classList.remove('animate-update'), 200);
+        
+        if (level.text === 'СИЛЬНЫЙ') {
+            passwordInput.style.borderColor = '#22c55e';
+            passwordInput.style.boxShadow = '0 0 0 3px rgba(34,197,94,0.25)';
+        } else if (level.text === 'СРЕДНИЙ') {
+            passwordInput.style.borderColor = '#eab308';
+            passwordInput.style.boxShadow = '0 0 0 3px rgba(234,179,8,0.2)';
+        } else {
+            passwordInput.style.borderColor = '#ef4444';
+            passwordInput.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.15)';
+        }
+    }
+    
+    let debounceTimer;
+    function onPasswordInput() {
+        const pwd = passwordInput.value;
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            updateStrengthMeter(pwd);
+        }, 20);
+    }
+    
+    // Генерация надежного пароля
+    function generateSecurePassword() {
+        const lowerCase = 'abcdefghijklmnopqrstuvwxyz';
+        const upperCase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const digits = '0123456789';
+        const special = '!@#$%^&*';
+        
+        let passwordArray = [];
+        passwordArray.push(getRandomChar(lowerCase));
+        passwordArray.push(getRandomChar(upperCase));
+        passwordArray.push(getRandomChar(digits));
+        passwordArray.push(getRandomChar(special));
+        
+        const allChars = lowerCase + upperCase + digits + special;
+        for (let i = 0; i < 8; i++) {
+            passwordArray.push(getRandomChar(allChars));
+        }
+        
+        for (let i = passwordArray.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
+        }
+        
+        return passwordArray.join('');
+    }
+    
+    function getRandomChar(charSet) {
+        const randomIndex = Math.floor(Math.random() * charSet.length);
+        return charSet[randomIndex];
+    }
+    
+    function handleGenerate() {
+        const strongPwd = generateSecurePassword();
+        passwordInput.value = strongPwd;
+        if (isPasswordVisible) {
+            passwordInput.type = 'text';
+        } else {
+            passwordInput.type = 'password';
+        }
+        updateStrengthMeter(strongPwd);
+        
+        const card = document.querySelector('.glass-card');
+        card.style.transform = 'scale(1.01)';
+        setTimeout(() => { card.style.transform = ''; }, 150);
+        
+        passwordInput.focus();
+    }
+    
+    function togglePasswordVisibility() {
+        isPasswordVisible = !isPasswordVisible;
+        if (isPasswordVisible) {
+            passwordInput.type = 'text';
+            toggleEye.textContent = '🙈';
+        } else {
+            passwordInput.type = 'password';
+            toggleEye.textContent = '👁️';
+        }
+        const len = passwordInput.value.length;
+        passwordInput.setSelectionRange(len, len);
+    }
+    
+    // Создание анимированных частиц на фоне
+    function createParticles() {
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 40;
+        
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            const size = Math.random() * 4 + 2;
+            particle.style.width = `${size}px`;
+            particle.style.height = `${size}px`;
+            particle.style.left = `${Math.random() * 100}%`;
+            particle.style.animationDuration = `${Math.random() * 8 + 6}s`;
+            particle.style.animationDelay = `${Math.random() * 5}s`;
+            particle.style.background = `rgba(34, 197, 94, ${Math.random() * 0.3 + 0.1})`;
+            particlesContainer.appendChild(particle);
+        }
+    }
+    
+    // Инициализация
+    function init() {
+        buildCriteriaList();
+        updateStrengthMeter('');
+        createParticles();
+        
+        passwordInput.addEventListener('input', onPasswordInput);
+        toggleEye.addEventListener('click', togglePasswordVisibility);
+        generateBtn.addEventListener('click', handleGenerate);
+        
+        strengthBar.style.width = '0%';
+        strengthBar.style.backgroundColor = '#ef4444';
+        strengthTextEl.textContent = '—';
+        strengthTextEl.style.color = '#cbd5e1';
+        passwordInput.style.borderColor = '#334155';
+        
+        const glass = document.querySelector('.glass-card');
+        glass.style.opacity = '0';
+        glass.style.transform = 'translateY(30px)';
+        setTimeout(() => {
+            glass.style.transition = 'all 0.5s ease-out';
+            glass.style.opacity = '1';
+            glass.style.transform = 'translateY(0)';
+        }, 100);
+        
+        if (window.innerWidth <= 480) {
+            document.querySelector('.password-input').style.fontSize = '16px';
+        }
+    }
+    
+    init();
+</script>
+</body>
+</html>
